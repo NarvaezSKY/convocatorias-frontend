@@ -31,3 +31,5 @@ bun.lockb
 
 # Vite temporary transpiled config artifacts
 vite.config.ts.timestamp-*.mjs
+.vercel
+.env*
