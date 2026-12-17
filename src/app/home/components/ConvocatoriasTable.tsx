@@ -19,7 +19,7 @@ import { CiCalendar } from "react-icons/ci";
 import { UploadConvocatoriaForm } from "./UploadConvocatoriaForm";
 import { ProjectInfoCard } from "./ProjectInfoCard";
 import { IUploadConvocatoriaReq } from "@/core/convocatorias/domain/upload-convocatorias";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import ReusableModal from "@/app/shared/components/Modal";
 import { useConvocatoriasStore } from "@/app/shared/convocatorias.store";
 import { ConfirmDelete } from "./ConfirmDelete";
@@ -29,6 +29,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 
 const columns = [
+  { key: "acciones", label: "Acciones" },
   { key: "year", label: "Año" },
   { key: "convocatoria", label: "Convocatoria" },
   { key: "consecutivo", label: "Consecutivo" },
@@ -50,7 +51,6 @@ const columns = [
     label: "Observaciones de la convocatoria (en caso de que aplique)",
   },
   { key: "url", label: "URL" },
-  { key: "acciones", label: "Acciones" },
 ];
 
 interface ConvocatoriasTableProps {
@@ -64,6 +64,9 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
   const [searchParams, setSearchParams] = useSearchParams();
   const proyectoParam = searchParams.get("proyecto");
   const newParams = new URLSearchParams(searchParams);
+  const tableContainerRef = useRef<HTMLDivElement>(null);
+  const topScrollRef = useRef<HTMLDivElement>(null);
+  const [topScrollWidth, setTopScrollWidth] = useState(0);
 
   const handleSetParam = (_id: string) => {
     clearParams();
@@ -77,12 +80,6 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
     setSearchParams(newParams);
   };
 
-  useEffect(() => {
-    if (proyectoParam) {
-      getSingleConvocatoria(proyectoParam);
-    }
-  }, [proyectoParam]);
-
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // const [planningOpen, setPlanningOpen] = useState(false);
@@ -92,6 +89,12 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
   const { convocatorias, profileConvocatorias } = useConvocatorias();
   const { user } = useAuthStore();
   const { getSingleConvocatoria, singleConvocatoria, filterLoading, loading, addUserToConvocatoria, removeUserFromConvocatoria } = useConvocatoriasStore();
+
+  useEffect(() => {
+    if (proyectoParam) {
+      getSingleConvocatoria(proyectoParam);
+    }
+  }, [proyectoParam]);
 
   const handleEdit = async (id: string) => {
     await getSingleConvocatoria(id);
@@ -144,18 +147,58 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
     return sourceData.slice(start, start + rowsPerPage);
   }, [page, sourceData]);
 
-  // Reordenar columnas: en modo "profile" colocar "Acciones" primero
-  const computedColumns = useMemo(() => {
-    if (mode === "profile") {
-      const acciones = columns.find((c) => c.key === "acciones")!;
-      const rest = columns.filter((c) => c.key !== "acciones");
-      return [acciones, ...rest];
+  const getTableWrapper = () => {
+    const table = tableContainerRef.current?.querySelector("table");
+    let element = table?.parentElement ?? null;
+    while (element && element !== tableContainerRef.current) {
+      const overflowX = window.getComputedStyle(element).overflowX;
+      if (overflowX === "auto" || overflowX === "scroll") {
+        return element as HTMLDivElement;
+      }
+      element = element.parentElement;
     }
-    return columns;
-  }, [mode]);
+    return null;
+  };
+
+  useEffect(() => {
+    const wrapper = getTableWrapper();
+    const top = topScrollRef.current;
+    if (!wrapper || !top) return;
+
+    const syncWidth = () => setTopScrollWidth(wrapper.scrollWidth);
+    const onTopScroll = () => {
+      if (wrapper.scrollLeft !== top.scrollLeft) wrapper.scrollLeft = top.scrollLeft;
+    };
+    const onWrapperScroll = () => {
+      if (top.scrollLeft !== wrapper.scrollLeft) top.scrollLeft = wrapper.scrollLeft;
+    };
+
+    syncWidth();
+    top.addEventListener("scroll", onTopScroll);
+    wrapper.addEventListener("scroll", onWrapperScroll);
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(wrapper);
+    const tableEl = wrapper.querySelector("table");
+    if (tableEl) observer.observe(tableEl);
+
+    return () => {
+      top.removeEventListener("scroll", onTopScroll);
+      wrapper.removeEventListener("scroll", onWrapperScroll);
+      observer.disconnect();
+    };
+  }, [paginatedData, loading, filterLoading]);
 
   return (
     <>
+      <div className="w-full">
+        <div
+          ref={topScrollRef}
+          aria-hidden="true"
+          className="mb-2 overflow-x-auto overflow-y-hidden"
+        >
+          <div style={{ width: topScrollWidth, height: 1 }} />
+        </div>
+        <div ref={tableContainerRef}>
       <Table
         isStriped
         aria-label="Tabla de Convocatorias con paginación"
@@ -192,7 +235,7 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
         topContentPlacement="inside"
         onSelectionChange={mode === "profile" ? setSelectedKeys : undefined}
       >
-        <TableHeader columns={computedColumns}>
+        <TableHeader columns={columns}>
           {(column) => (
             <TableColumn
               key={column.key}
@@ -340,6 +383,8 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
           )}
         </TableBody>
       </Table>
+        </div>
+      </div>
 
       {["superadmin", "dinamizador", "Linvestigador", "investigador"].includes(
         user?.role ?? ""
