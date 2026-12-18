@@ -16,8 +16,8 @@ export const SearchUsers = ({
   return (
     <div>
       <Card className="p-4">
-        <h1 className="text-3xl font-bold mb-4 text-success">Buscar usuarios</h1>
-        <div className="flex gap-2">
+        <h1 className="mb-4 text-2xl font-bold text-success sm:text-3xl">Buscar usuarios</h1>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <Input
             className="w-full"
             label="Buscar por nombre"
@@ -75,7 +75,7 @@ export const SearchUsers = ({
             <SelectItem key="aprendiz">Aprendiz</SelectItem>
           </Select>
           <Button
-            isIconOnly
+            className="h-full w-full"
             color="danger"
             radius="sm"
             size="lg"

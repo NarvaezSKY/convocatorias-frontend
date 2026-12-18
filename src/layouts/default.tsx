@@ -13,19 +13,19 @@ export default function DefaultLayout({
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { user, verifyError  } = useAuthStore();
+  const { user, verifyError } = useAuthStore();
   const isAuthenticated = !!user && !verifyError;
   const location = useLocation();
 
   // Hacer scroll al inicio cuando cambia la ruta
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, [location.pathname]);
 
   return (
-    <div className="relative flex flex-col h-full min-h-screen bg-default-100">
+    <div className="relative flex min-h-screen flex-col bg-default-100">
       <Navbar />
-      <div className="flex flex-1 mt-8">
+      <div className="flex flex-1 pt-20">
         {isAuthenticated && (
           <Button
             isIconOnly
@@ -33,7 +33,7 @@ export default function DefaultLayout({
             variant="solid"
             onClick={() => setSidebarOpen(true)}
           >
-            <HiMenu className="w-7 h-7" />
+            <HiMenu className="h-7 w-7" />
           </Button>
         )}
 
@@ -41,25 +41,24 @@ export default function DefaultLayout({
           <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         )}
 
-        <main
-          className={`flex-grow pt-16 px-6 w-full transition-all ${
-            isAuthenticated ? "md:ml-64" : ""
+        <div
+          className={`flex min-w-0 flex-1 flex-col transition-all ${
+            isAuthenticated ? "md:pl-64" : ""
           }`}
         >
-          <div className="max-w-7xl mx-auto">{children}</div>
-        </main>
+          <main className="w-full min-w-0 flex-grow px-4 sm:px-6">
+            <div className="mx-auto max-w-7xl">{children}</div>
+          </main>
+          <footer className="mt-6 flex w-full items-center justify-center border-t border-gray-300 bg-test px-6 py-4 font-semibold">
+            <Link className="flex items-center gap-1 text-center text-sm text-current" href="/home">
+              <span>
+                © Seguimiento Innovación y Competitividad -{" "}
+                <strong className="text-success">SENA</strong> Regional Cauca - 2026
+              </span>
+            </Link>
+          </footer>
+        </div>
       </div>
-      <footer className="w-full flex items-center justify-center bg-test py-3 font-semibold border-gray-300 border-t mt-6">
-        <Link
-          className="flex items-center gap-1 text-current"
-          href="/home"
-        >
-          <span className="mt-6 mb-4">
-            © Seguimiento Innovación y Competitividad -{" "}
-            <strong className="text-success">SENA</strong> Regional Cauca - 2026
-          </span>
-        </Link>
-      </footer>
     </div>
   );
 }

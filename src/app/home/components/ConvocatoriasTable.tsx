@@ -67,6 +67,7 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const topScrollRef = useRef<HTMLDivElement>(null);
   const [topScrollWidth, setTopScrollWidth] = useState(0);
+  const [topScrollNeeded, setTopScrollNeeded] = useState(false);
 
   const handleSetParam = (_id: string) => {
     clearParams();
@@ -165,7 +166,11 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
     const top = topScrollRef.current;
     if (!wrapper || !top) return;
 
-    const syncWidth = () => setTopScrollWidth(wrapper.scrollWidth);
+    const syncWidth = () => {
+      setTopScrollWidth(wrapper.scrollWidth);
+      setTopScrollNeeded(wrapper.scrollWidth > wrapper.clientWidth);
+      top.scrollLeft = wrapper.scrollLeft;
+    };
     const onTopScroll = () => {
       if (wrapper.scrollLeft !== top.scrollLeft) wrapper.scrollLeft = top.scrollLeft;
     };
@@ -190,15 +195,15 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
 
   return (
     <>
-      <div className="w-full">
+      <div className="w-full min-w-0">
         <div
           ref={topScrollRef}
           aria-hidden="true"
-          className="mb-2 overflow-x-auto overflow-y-hidden"
+          className={`mb-2 overflow-x-auto overflow-y-hidden ${topScrollNeeded ? "" : "hidden"}`}
         >
-          <div style={{ width: topScrollWidth, height: 1 }} />
+          <div style={{ width: topScrollWidth, height: 12 }} />
         </div>
-        <div ref={tableContainerRef}>
+        <div className="min-w-0" ref={tableContainerRef}>
       <Table
         isStriped
         aria-label="Tabla de Convocatorias con paginación"

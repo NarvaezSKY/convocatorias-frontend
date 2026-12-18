@@ -31,8 +31,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   };
   return (
     <>
-      <aside className="hidden md:flex flex-col h-full w-64 bg-test border-r border-gray-200 pt-20 px-4 fixed z-30 pr-4">
-        <div className="flex flex-col h-screen justify-between">
+      <aside className="fixed bottom-0 left-0 top-16 z-30 hidden w-64 flex-col overflow-y-auto border-r border-gray-200 bg-test px-4 pr-4 md:flex">
+        <div className="flex min-h-full flex-col justify-between pt-4">
           <nav className="flex flex-col gap-2 flex-1">
             <h1 className="font-bold text-lg">Módulos</h1>
             <Link
@@ -73,7 +73,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               Power BI Proyectos
             </Link>
           </nav>
-          <div className="mb-[3rem] flex flex-col gap-2">
+          <div className="mb-4 mt-6 flex flex-col gap-2">
             <Divider />
             <Button
               className="w-full h-12"

@@ -23,39 +23,34 @@ export const Navbar = () => {
 
   return (
     <HeroUINavbar
-      className="border-b border-gray-200 bg-test fixed top-0 z-50 w-full h-22"
+      className="border-b border-gray-200 bg-test fixed top-0 z-50 w-full h-16"
       maxWidth="xl"
     >
-      <NavbarContent className="basis-1/5 sm:basis-full" justify="start">
-        <NavbarBrand className="gap-3 max-w-fit">
+      <NavbarContent className="min-w-0 flex-1 basis-0" justify="start">
+        <NavbarBrand className="min-w-0 max-w-fit gap-3">
           <Link
-            className="flex justify-start items-center gap-0"
+            className="flex min-w-0 items-center justify-start gap-0"
             color="foreground"
             href="/home"
           >
             <img
               alt="SENA Logo"
-              className="w-23 m-2"
+              className="m-2 h-10 w-auto shrink-0"
               src={SENAIcon}
             />
-            <p className="font-extrabold leading-none text-success text-2xl ml-1">
+            <p className="hidden truncate text-lg font-extrabold leading-none text-success sm:block sm:text-xl lg:text-2xl">
               Innovación y
               Competitividad
             </p>
           </Link>
         </NavbarBrand>
-        <NavbarItem className="ml-6  hidden lg:flex">
-          <div className="hidden lg:flex gap-4 justify-start ml-2 w-full">
-            {/* Usuario movido al lado del ThemeSwitch */}
-          </div>
-        </NavbarItem>
       </NavbarContent>
 
       <NavbarContent
-        className="hidden sm:flex basis-1/5 sm:basis-full"
+        className="flex shrink-0 basis-auto gap-2"
         justify="end"
       >
-        <NavbarItem className="hidden sm:flex gap-2">
+        <NavbarItem className="flex min-w-0 gap-2">
           {!isAuthenticated &&
             siteConfig.navItems.map((item, index) => (
               <Link
@@ -68,16 +63,25 @@ export const Navbar = () => {
             ))}
 
           {isAuthenticated && (
-            <div className="flex items-center gap-2 mr-4">
+            <div className="mr-2 flex min-w-0 items-center gap-2 md:mr-4">
               <Tooltip content="Ver tu perfil" placement="bottom">
-                <div className="flex flex-row items-center gap-2">
-                  <FaUserAlt color="gray" size={20} />{" "}
-                  <p>
-                    <Link className="text-gray font-bold text-lg" href={`/profile/${user.userId}`}>{user?.username}</Link>
-                  </p>
+                <div className="flex min-w-0 flex-row items-center gap-2">
+                  <Link
+                    aria-label="Ver mi perfil"
+                    className="flex shrink-0 items-center"
+                    href={`/profile/${user.userId}`}
+                  >
+                    <FaUserAlt color="gray" size={20} />
+                  </Link>{" "}
+                  <Link
+                    className="hidden max-w-[7rem] truncate text-lg font-bold text-gray md:block md:max-w-[12rem] lg:max-w-[16rem]"
+                    href={`/profile/${user.userId}`}
+                  >
+                    {user?.username}
+                  </Link>
                 </div>
               </Tooltip>
-              <div>
+              <div className="hidden lg:block">
                 <Chip
                   className="text-xs"
                   color="warning"
@@ -92,11 +96,6 @@ export const Navbar = () => {
 
           <ThemeSwitch />
         </NavbarItem>
-      </NavbarContent>
-
-      <NavbarContent className="sm:hidden basis-1 pl-4" justify="end">
-        <ThemeSwitch />
-        {/* <NavbarMenuToggle /> */}
       </NavbarContent>
 
       <NavbarMenu>
