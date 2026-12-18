@@ -29,7 +29,8 @@ export default {
       },
       dark: {
         colors: {
-          test: "#18191a",
+          test: "#313136",
+          content1: "#313136",
         },
       },
     },
