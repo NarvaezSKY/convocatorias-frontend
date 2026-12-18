@@ -324,14 +324,18 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
                             </div>
                             <div className="flex flex-col gap-6">
                                 <div className="text-center">
-                                    <p className="text-4xl font-bold text-success">
-                                        {(beneficiariosDirectos ?? 0).toLocaleString("es-CO")}
+                                    <p className={`font-bold text-success ${beneficiariosDirectos && beneficiariosDirectos > 0 ? "text-4xl" : "text-xl sm:text-2xl"}`}>
+                                        {beneficiariosDirectos && beneficiariosDirectos > 0
+                                            ? beneficiariosDirectos.toLocaleString("es-CO")
+                                            : "No se registra"}
                                     </p>
                                     <p className="text-xs text-default-500 mt-1">Directos</p>
                                 </div>
                                 <div className="text-center">
-                                    <p className="text-4xl font-bold text-primary">
-                                        {(beneficiariosIndirectos ?? 0).toLocaleString("es-CO")}
+                                    <p className={`font-bold text-primary ${beneficiariosIndirectos && beneficiariosIndirectos > 0 ? "text-4xl" : "text-xl sm:text-2xl"}`}>
+                                        {beneficiariosIndirectos && beneficiariosIndirectos > 0
+                                            ? beneficiariosIndirectos.toLocaleString("es-CO")
+                                            : "No se registra"}
                                     </p>
                                     <p className="text-xs text-default-500 mt-1">Indirectos</p>
                                 </div>
@@ -385,10 +389,10 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
                                                         {item.municipio || "N/A"}
                                                     </td>
                                                     <td className="py-1 px-2 text-right font-semibold text-success">
-                                                        {(Number(item.directos) || 0).toLocaleString("es-CO")}
+                                                        {(Number(item.directos) === 0 ? "No se registra" : Number(item.directos).toLocaleString("es-CO"))}
                                                     </td>
                                                     <td className="py-1 pl-2 text-right font-semibold text-primary">
-                                                        {(Number(item.indirectos) || 0).toLocaleString("es-CO")}
+                                                        {(Number(item.indirectos) === 0 ? "No se registra" : Number(item.indirectos).toLocaleString("es-CO"))}
                                                     </td>
                                                 </tr>
                                             ))}
