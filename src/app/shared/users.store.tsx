@@ -33,23 +33,30 @@ type Actions = {
 
 type Store = State & Actions;
 
+// Solo la última petición de listado/filtro puede escribir en el estado,
+// así una respuesta lenta no pisa el resultado de una búsqueda más reciente.
+let listRequestId = 0;
+
 export const useUsersStore = create<Store>((set) => ({
   users: [],
   loading: false,
   error: null,
   singleUser: null,
   getAllUsers: async () => {
+    const requestId = ++listRequestId;
     set({ loading: true, error: null });
     try {
       const users = await getAllUsersUseCase(UsersRepository)();
-      set({ users, error: null, loading: false });
+      if (requestId === listRequestId) {
+        set({ users, error: null, loading: false });
+      }
       return users;
     } catch (error) {
       console.error("Error fetching users:", error);
-      set({ error: "Error fetching users", loading: false });
+      if (requestId === listRequestId) {
+        set({ error: "Error fetching users", loading: false });
+      }
       throw error;
-    } finally {
-      set({ loading: false });
     }
   },
 
@@ -106,14 +113,19 @@ export const useUsersStore = create<Store>((set) => ({
     }
   },
   filterUsers: async (data) => {
+    const requestId = ++listRequestId;
     set({ loading: true, error: null });
     try {
       const filteredUsers = await filterUsersUseCase(UsersRepository)(data);
-      set({ users: filteredUsers, loading: false, error: null });
+      if (requestId === listRequestId) {
+        set({ users: filteredUsers, loading: false, error: null });
+      }
       return filteredUsers;
     } catch (error) {
       console.error("Error filtering users:", error);
-      set({ error: "Error filtering users", loading: false });
+      if (requestId === listRequestId) {
+        set({ error: "Error filtering users", loading: false });
+      }
       throw error;
     }
   },

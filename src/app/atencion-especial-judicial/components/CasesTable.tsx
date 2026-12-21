@@ -157,6 +157,7 @@ export default function CasesTable() {
         }
         classNames={{
           table: "min-h-[400px] table-auto",
+          th: "bg-accent text-white",
         }}
       >
         <TableHeader columns={columns}>

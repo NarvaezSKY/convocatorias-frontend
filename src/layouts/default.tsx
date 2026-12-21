@@ -23,9 +23,9 @@ export default function DefaultLayout({
   }, [location.pathname]);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-default-100">
+    <div className="relative flex min-h-screen flex-col bg-canvas">
       <Navbar />
-      <div className="flex flex-1 pt-20">
+      <div className="flex flex-1 pt-28">
         {isAuthenticated && (
           <Button
             isIconOnly
@@ -49,7 +49,7 @@ export default function DefaultLayout({
           <main className="w-full min-w-0 flex-grow px-4 sm:px-6">
             <div className="mx-auto max-w-7xl">{children}</div>
           </main>
-          <footer className="mt-6 flex w-full items-center justify-center border-t border-gray-300 bg-test px-6 py-4 font-semibold">
+          <footer className="mt-6 flex w-full items-center justify-center border-t border-accent bg-test px-6 py-4 font-semibold">
             <Link className="flex items-center gap-1 text-center text-sm text-current" href="/home">
               <span>
                 © Seguimiento Innovación y Competitividad -{" "}

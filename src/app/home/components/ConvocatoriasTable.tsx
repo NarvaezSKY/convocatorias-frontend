@@ -9,6 +9,8 @@ import {
   getKeyValue,
   Button,
   Pagination,
+  Select,
+  SelectItem,
   Tooltip,
 } from "@heroui/react";
 import { useConvocatorias } from "../hooks/UseConvocatorias";
@@ -58,8 +60,6 @@ interface ConvocatoriasTableProps {
   isOwnProfile?: boolean;
 }
 
-const rowsPerPage = 10;
-
 export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false }: ConvocatoriasTableProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const proyectoParam = searchParams.get("proyecto");
@@ -85,6 +85,7 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // const [planningOpen, setPlanningOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [selectedKeys, setSelectedKeys] = useState<any>(new Set([]));
 
   const { convocatorias, profileConvocatorias } = useConvocatorias();
@@ -141,12 +142,23 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
 
   const pages = useMemo(() => {
     return sourceData.length ? Math.ceil(sourceData.length / rowsPerPage) : 0;
-  }, [sourceData]);
+  }, [sourceData, rowsPerPage]);
 
   const paginatedData = useMemo(() => {
     const start = (page - 1) * rowsPerPage;
     return sourceData.slice(start, start + rowsPerPage);
-  }, [page, sourceData]);
+  }, [page, sourceData, rowsPerPage]);
+
+  // Volver a la primera página cuando cambian los resultados de búsqueda o el tamaño de página
+  useEffect(() => {
+    setPage(1);
+  }, [sourceData, rowsPerPage]);
+
+  // Si los resultados se reducen, no dejar la página fuera de rango
+  useEffect(() => {
+    const maxPage = Math.max(1, pages);
+    setPage((current) => Math.min(current, maxPage));
+  }, [pages]);
 
   const getTableWrapper = () => {
     const table = tableContainerRef.current?.querySelector("table");
@@ -208,23 +220,44 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
         isStriped
         aria-label="Tabla de Convocatorias con paginación"
         bottomContent={
-          pages > 0 ? (
-            <div className="flex w-full justify-center">
-              <Pagination
-                isCompact
-                showControls
-                showShadow
-                color="success"
-                page={page}
-                total={pages}
-                variant="flat"
-                onChange={(page) => setPage(page)}
-              />
+          sourceData.length > 0 ? (
+            <div className="flex w-full flex-col items-center justify-between gap-3 sm:flex-row">
+              <span className="text-small text-default-500">
+                Mostrando {Math.min((page - 1) * rowsPerPage + 1, sourceData.length)}-
+                {Math.min(page * rowsPerPage, sourceData.length)} de {sourceData.length} proyectos
+              </span>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Select
+                  aria-label="Proyectos por página"
+                  className="w-40"
+                  selectedKeys={[String(rowsPerPage)]}
+                  size="sm"
+                  onSelectionChange={(keys) => {
+                    const value = Array.from(keys as Set<string>)[0];
+                    if (value) setRowsPerPage(Number(value));
+                  }}
+                >
+                  {[5, 10, 20, 50].map((n) => (
+                    <SelectItem key={String(n)}>{`${n} por página`}</SelectItem>
+                  ))}
+                </Select>
+                <Pagination
+                  isCompact
+                  showControls
+                  showShadow
+                  color="success"
+                  page={page}
+                  total={pages}
+                  variant="flat"
+                  onChange={(nextPage) => setPage(nextPage)}
+                />
+              </div>
             </div>
           ) : null
         }
         classNames={{
           table: "min-h-[400px] table-auto",
+          th: "bg-accent text-white",
         }}
         selectedKeys={mode === "profile" ? selectedKeys : undefined}
         selectionMode={mode === "profile" ? "multiple" : "none"}

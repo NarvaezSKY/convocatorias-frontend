@@ -31,10 +31,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   };
   return (
     <>
-      <aside className="fixed bottom-0 left-0 top-[72px] z-30 hidden w-64 flex-col overflow-y-auto border-r border-gray-200 bg-test px-4 pr-4 md:flex">
+      <aside className="fixed bottom-0 left-0 top-[104px] z-30 hidden w-64 flex-col overflow-y-auto border-r border-accent bg-test px-4 pr-4 md:flex">
         <div className="flex min-h-full flex-col justify-between pt-4">
-          <nav className="flex flex-col gap-2 flex-1">
-            <h1 className="font-bold text-lg">Módulos</h1>
+          <nav className="flex flex-col gap-2 flex-1 px-4">
+            <h1 className="text-xl font-extrabold text-accent dark:text-white">Módulos</h1>
             <Link
               className={`font-semibold text-success hover:text-default-800 underline flex justify-start gap-1 transition-all py-2 px-2
     ${currentPath === "/home" ? "bg-success text-white rounded-md hover:text-white" : ""}
@@ -62,7 +62,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               Atención Especial - Judicial
             </Link>
             <Divider />
-            <h1 className="font-bold text-lg">Reportes</h1>
+            <h1 className="text-xl font-extrabold text-accent dark:text-white">Reportes</h1>
             <Link
               className={`font-semibold text-success hover:text-default-800 underline flex justify-start transition-all py-2 px-2
     ${currentPath === "/reportes/proyectos" ? "bg-success text-white rounded-md hover:text-white" : ""}`}
@@ -73,7 +73,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               Power BI Proyectos
             </Link>
           </nav>
-          <div className="mb-4 mt-6 flex flex-col gap-2">
+          <div className="mb-4 mt-6 flex flex-col gap-2 px-4">
             <Divider />
             <Button
               className="w-full h-12"
@@ -98,7 +98,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <DrawerHeader className="font-bold">Menú</DrawerHeader>
           <DrawerBody>
             <nav className="flex flex-col gap-2 flex-1">
-              <h1 className="font-bold">Módulos</h1>
+              <h1 className="text-xl font-extrabold text-accent dark:text-white">Módulos</h1>
               <Link
                 className="font-semibold text-success hover:text-default-800 underline flex justify-start gap-1 transition-all py-3 px-2"
                 href="/home"
@@ -125,7 +125,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 Atención Especial - Judicial
               </Link>
               <Divider />
-              <h1 className="font-bold">Reportes</h1>
+              <h1 className="text-xl font-extrabold text-accent dark:text-white">Reportes</h1>
               <Link
                 className="font-semibold text-success hover:text-default-800 underline flex justify-between transition-all py-3 px-2"
                 href="/reportes/proyectos"

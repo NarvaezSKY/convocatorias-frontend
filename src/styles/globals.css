@@ -1,3 +1,18 @@
 @import "tailwindcss";
 
-@config "../../tailwind.config.js"
+@config "../../tailwind.config.js";
+
+@theme {
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Página activa del paginador: letra blanca y en negrita */
+[data-slot="cursor"] {
+  color: #fff;
+  font-weight: 700;
+}
+
+li[data-slot="item"][data-active="true"] {
+  color: #fff;
+  font-weight: 700;
+}

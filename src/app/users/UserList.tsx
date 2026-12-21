@@ -11,10 +11,11 @@ import {
   SelectItem,
   Chip,
   Spinner,
+  Pagination,
 } from "@heroui/react";
 import { useUserList } from "./hooks/UseUserList";
 import ReusableModal from "@/app/shared/components/Modal";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { IGetAllUsersRes } from "@/core/users/domain/get-all-users";
 import { toast } from "sonner";
 
@@ -48,6 +49,8 @@ export const UserList = () => {
   );
 
   const [filters, setFilters] = useState<Partial<IFilterUsersReq>>({});
+  const [page, setPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const { handleSearch } = useSearchUsers();
   useEffect(() => {
@@ -61,6 +64,23 @@ export const UserList = () => {
 
     return () => clearTimeout(delayDebounce);
   }, [filters]);
+
+  const totalPages = Math.max(1, Math.ceil(users.length / rowsPerPage));
+
+  const paginatedUsers = useMemo(() => {
+    const start = (page - 1) * rowsPerPage;
+    return users.slice(start, start + rowsPerPage);
+  }, [users, page, rowsPerPage]);
+
+  // Volver a la primera página al buscar u ordenar de otra forma
+  useEffect(() => {
+    setPage(1);
+  }, [filters, rowsPerPage]);
+
+  // Si los datos se reducen (filtro o cambio de rol/estado), no dejar la página fuera de rango
+  useEffect(() => {
+    setPage((current) => Math.min(current, totalPages));
+  }, [totalPages]);
 
   return (
     <DefaultLayout>
@@ -81,7 +101,47 @@ export const UserList = () => {
 
           {loading && <Spinner size="md" />}
         </div>
-        <Table isStriped aria-label="Tabla de usuarios">
+        <Table
+          isStriped
+          aria-label="Tabla de usuarios"
+          classNames={{ th: "bg-accent text-white" }}
+          bottomContent={
+            users.length > 0 ? (
+              <div className="flex w-full flex-col items-center justify-between gap-3 sm:flex-row">
+                <span className="text-small text-default-500">
+                  Mostrando {Math.min((page - 1) * rowsPerPage + 1, users.length)}-
+                  {Math.min(page * rowsPerPage, users.length)} de {users.length} usuarios
+                </span>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Select
+                    aria-label="Usuarios por página"
+                    className="w-40"
+                    selectedKeys={[String(rowsPerPage)]}
+                    size="sm"
+                    onSelectionChange={(keys) => {
+                      const value = Array.from(keys as Set<string>)[0];
+                      if (value) setRowsPerPage(Number(value));
+                    }}
+                  >
+                    {[5, 10, 20, 50].map((n) => (
+                      <SelectItem key={String(n)}>{`${n} por página`}</SelectItem>
+                    ))}
+                  </Select>
+                  <Pagination
+                    isCompact
+                    showControls
+                    showShadow
+                    color="success"
+                    page={page}
+                    total={totalPages}
+                    variant="flat"
+                    onChange={(nextPage) => setPage(nextPage)}
+                  />
+                </div>
+              </div>
+            ) : null
+          }
+        >
           <TableHeader>
             <TableColumn>NOMBRE</TableColumn>
             <TableColumn>CORREO</TableColumn>
@@ -117,7 +177,7 @@ export const UserList = () => {
                   </TableCell>
                 </TableRow>
               ))
-              : users.map((user) => (
+              : paginatedUsers.map((user) => (
                 <TableRow key={user._id} className="cursor-pointer hover:bg-default-200" href={`/profile/${user._id}`}>
                   <TableCell>{user.username}</TableCell>
                   <TableCell>{user.SENAemail}</TableCell>
