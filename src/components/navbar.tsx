@@ -23,34 +23,38 @@ export const Navbar = () => {
 
   return (
     <HeroUINavbar
-      className="border-b border-gray-200 bg-test fixed top-0 z-50 w-full h-16"
+      className="border-b border-gray-200 bg-test fixed top-0 z-50 w-full min-h-[72px] h-auto py-2"
       maxWidth="xl"
     >
-      <NavbarContent className="min-w-0 flex-1 basis-0" justify="start">
-        <NavbarBrand className="min-w-0 max-w-fit gap-3">
+      <NavbarContent className="min-w-0 flex-1 sm:basis-auto" justify="start">
+        <NavbarBrand className="gap-2 sm:gap-3 min-w-0 max-w-full">
           <Link
-            className="flex min-w-0 items-center justify-start gap-0"
+            className="flex justify-start items-center gap-1 min-w-0"
             color="foreground"
             href="/home"
           >
             <img
               alt="SENA Logo"
-              className="m-2 h-10 w-auto shrink-0"
+              className="w-10 sm:w-12 lg:w-16 m-1 sm:m-2 shrink-0 h-auto"
               src={SENAIcon}
             />
-            <p className="hidden truncate text-lg font-extrabold leading-none text-success sm:block sm:text-xl lg:text-2xl">
-              Innovación y
-              Competitividad
+            <p className="font-extrabold leading-tight text-success text-[clamp(1rem,1.8vw,2rem)] ml-1 truncate min-w-0">
+              Innovación y Competitividad
             </p>
           </Link>
         </NavbarBrand>
+        <NavbarItem className="ml-6 hidden lg:flex">
+          <div className="hidden lg:flex gap-4 justify-start ml-2 w-full">
+            {/* Usuario movido al lado del ThemeSwitch */}
+          </div>
+        </NavbarItem>
       </NavbarContent>
 
       <NavbarContent
-        className="flex shrink-0 basis-auto gap-2"
+        className="hidden sm:flex shrink-0 basis-auto items-center"
         justify="end"
       >
-        <NavbarItem className="flex min-w-0 gap-2">
+        <NavbarItem className="hidden sm:flex items-center gap-2">
           {!isAuthenticated &&
             siteConfig.navItems.map((item, index) => (
               <Link
@@ -63,25 +67,21 @@ export const Navbar = () => {
             ))}
 
           {isAuthenticated && (
-            <div className="mr-2 flex min-w-0 items-center gap-2 md:mr-4">
+            <div className="flex items-center gap-2 mr-2 lg:mr-4 min-w-0">
               <Tooltip content="Ver tu perfil" placement="bottom">
-                <div className="flex min-w-0 flex-row items-center gap-2">
-                  <Link
-                    aria-label="Ver mi perfil"
-                    className="flex shrink-0 items-center"
-                    href={`/profile/${user.userId}`}
-                  >
-                    <FaUserAlt color="gray" size={20} />
-                  </Link>{" "}
-                  <Link
-                    className="hidden max-w-[7rem] truncate text-lg font-bold text-gray md:block md:max-w-[12rem] lg:max-w-[16rem]"
-                    href={`/profile/${user.userId}`}
-                  >
-                    {user?.username}
-                  </Link>
+                <div className="flex flex-row items-center gap-2 min-w-0">
+                  <FaUserAlt className="shrink-0 text-gray-500" size={20} />{" "}
+                  <p className="min-w-0">
+                    <Link
+                      className="text-gray font-bold text-sm lg:text-lg max-w-[120px] md:max-w-[180px] lg:max-w-[260px] truncate block"
+                      href={`/profile/${user.userId}`}
+                    >
+                      {user?.username}
+                    </Link>
+                  </p>
                 </div>
               </Tooltip>
-              <div className="hidden lg:block">
+              <div className="hidden lg:block shrink-0">
                 <Chip
                   className="text-xs"
                   color="warning"
@@ -96,6 +96,11 @@ export const Navbar = () => {
 
           <ThemeSwitch />
         </NavbarItem>
+      </NavbarContent>
+
+      <NavbarContent className="sm:hidden basis-1 pl-4 shrink-0" justify="end">
+        <ThemeSwitch />
+        {/* <NavbarMenuToggle /> */}
       </NavbarContent>
 
       <NavbarMenu>

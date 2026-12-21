@@ -31,7 +31,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   };
   return (
     <>
-      <aside className="fixed bottom-0 left-0 top-16 z-30 hidden w-64 flex-col overflow-y-auto border-r border-gray-200 bg-test px-4 pr-4 md:flex">
+      <aside className="fixed bottom-0 left-0 top-[72px] z-30 hidden w-64 flex-col overflow-y-auto border-r border-gray-200 bg-test px-4 pr-4 md:flex">
         <div className="flex min-h-full flex-col justify-between pt-4">
           <nav className="flex flex-col gap-2 flex-1">
             <h1 className="font-bold text-lg">Módulos</h1>

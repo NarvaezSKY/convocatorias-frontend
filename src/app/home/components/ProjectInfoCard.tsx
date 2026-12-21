@@ -10,6 +10,7 @@ import { HiDocumentText, HiOfficeBuilding } from "react-icons/hi";
 import { BsFileEarmarkText } from "react-icons/bs";
 import { IoMdPeople } from "react-icons/io";
 import { formatCurrency } from "../utils/FormatCurrency";
+import { ImpactMap } from "./ImpactMap";
 
 interface ProjectInfoCardProps {
     project: any;
@@ -24,15 +25,43 @@ const toBeneficiariosNumber = (value: unknown): number | null => {
     return Number.isFinite(parsed) ? parsed : null;
 };
 
+const toLocationList = (value: unknown): string[] => {
+    if (!value) {
+        return [];
+    }
+    if (Array.isArray(value)) {
+        return value
+            .filter((item): item is string => typeof item === "string")
+            .map((item) => item.trim())
+            .filter(Boolean);
+    }
+    if (typeof value === "string") {
+        return value
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean);
+    }
+    return [];
+};
+
 export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
     const beneficiariosDirectos = toBeneficiariosNumber(project?.numeroBeneficiariosDirectos);
     const beneficiariosIndirectos = toBeneficiariosNumber(project?.numeroBeneficiariosIndirectos);
-    const hasBeneficiarios =
-        beneficiariosDirectos !== null || beneficiariosIndirectos !== null;
     const hasBudgetValues =
         project?.valor_solicitado !== undefined ||
         project?.valor_aprobado !== undefined ||
         project?.diferencia_presupuesto !== undefined;
+
+    const departamentosList = toLocationList(project?.departamentosDeImpacto);
+    const municipiosList = toLocationList(project?.municipiosDeImpacto);
+    const hasUbicacion = departamentosList.length > 0 || municipiosList.length > 0;
+    const beneficiariosPorMunicipio: Array<{
+        municipio?: string;
+        directos?: number;
+        indirectos?: number;
+    }> = Array.isArray(project?.beneficiariosPorMunicipio)
+        ? project.beneficiariosPorMunicipio
+        : [];
 
     return (
         <Card className="bg-default-100">
@@ -244,55 +273,80 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
                         Impacto Geográfico y Social
                     </h3>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {/* Departamentos */}
-                        {project?.departamentosDeImpacto && (
-                            <div className="bg-white dark:bg-default-100 rounded-lg p-4 shadow-sm">
-                                <p className="text-xs text-default-500 font-semibold mb-2">
-                                    DEPARTAMENTOS
+                    {/* Mapa + Beneficiarios */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="bg-white dark:bg-default-100 rounded-lg p-4 shadow-sm md:col-span-2">
+                            <div className="flex items-center justify-between gap-2 mb-2">
+                                <p className="text-xs text-default-500 font-semibold">
+                                    UBICACIÓN GEOGRÁFICA
                                 </p>
-                                <div className="flex flex-wrap gap-2">
-                                    {Array.isArray(project.departamentosDeImpacto) ? (
-                                        project.departamentosDeImpacto.map((dept: string, idx: number) => (
-                                            <Chip key={idx} color="primary" size="sm" variant="dot">
-                                                {dept}
-                                            </Chip>
-                                        ))
-                                    ) : (
-                                        <p className="text-sm">{project.departamentosDeImpacto}</p>
-                                    )}
+                                <p className="text-xs text-default-500">
+                                    Departamentos:{" "}
+                                    <span className="font-semibold">{departamentosList.length}</span>
+                                    {" · "}
+                                    Municipios:{" "}
+                                    <span className="font-semibold">{municipiosList.length}</span>
+                                </p>
+                            </div>
+                            <div className="mb-2 flex flex-wrap items-center gap-2">
+                                <MdLocationOn className="text-base text-primary" />
+                                {departamentosList.length > 0 ? (
+                                    departamentosList.map((dept) => (
+                                        <Chip key={dept} color="primary" size="sm" variant="flat">
+                                            {dept}
+                                        </Chip>
+                                    ))
+                                ) : (
+                                    <span className="text-sm text-default-500">
+                                        Departamento: 0
+                                    </span>
+                                )}
+                            </div>
+                            <div className="h-80 md:h-96 w-full overflow-hidden rounded-lg">
+                                <ImpactMap
+                                    departamentos={project?.departamentosDeImpacto}
+                                    municipios={project?.municipiosDeImpacto}
+                                />
+                            </div>
+                            {!hasUbicacion && (
+                                <p className="text-xs text-default-400 mt-2">
+                                    El proyecto no registra departamento o municipio de impacto.
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="bg-linear-to-r from-success-50 to-primary-50 dark:from-success-900/20 dark:to-primary-900/20 rounded-lg p-4 shadow-sm flex flex-col justify-center gap-6 md:col-span-1">
+                            <div className="flex items-center justify-center gap-2">
+                                <IoMdPeople className="text-2xl text-success" />
+                                <p className="text-xs text-default-500 font-semibold">
+                                    NÚMERO DE BENEFICIARIOS
+                                </p>
+                            </div>
+                            <div className="flex flex-col gap-6">
+                                <div className="text-center">
+                                    <p className={`font-bold text-success ${beneficiariosDirectos && beneficiariosDirectos > 0 ? "text-4xl" : "text-xl sm:text-2xl"}`}>
+                                        {beneficiariosDirectos && beneficiariosDirectos > 0
+                                            ? beneficiariosDirectos.toLocaleString("es-CO")
+                                            : "No se registra"}
+                                    </p>
+                                    <p className="text-xs text-default-500 mt-1">Directos</p>
+                                </div>
+                                <div className="text-center">
+                                    <p className={`font-bold text-primary ${beneficiariosIndirectos && beneficiariosIndirectos > 0 ? "text-4xl" : "text-xl sm:text-2xl"}`}>
+                                        {beneficiariosIndirectos && beneficiariosIndirectos > 0
+                                            ? beneficiariosIndirectos.toLocaleString("es-CO")
+                                            : "No se registra"}
+                                    </p>
+                                    <p className="text-xs text-default-500 mt-1">Indirectos</p>
                                 </div>
                             </div>
-                        )}
+                        </div>
+                    </div>
 
-                        {/* Municipios */}
-                        {project?.municipiosDeImpacto && (
-                            <div className="bg-white dark:bg-default-100 rounded-lg p-4 shadow-sm">
-                                <p className="text-xs text-default-500 font-semibold mb-2">
-                                    MUNICIPIOS
-                                </p>
-                                <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto">
-                                    {Array.isArray(project.municipiosDeImpacto) ? (
-                                        project.municipiosDeImpacto.map((mun: string, idx: number) => (
-                                            <Chip
-                                                key={idx}
-                                                color="primary"
-                                                size="sm"
-                                                variant="bordered"
-                                            >
-                                                {mun}
-                                            </Chip>
-                                        ))
-                                    ) : (
-                                        <p className="text-sm">{project.municipiosDeImpacto}</p>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
+                    <div className="grid grid-cols-1 gap-4">
                         {/* Tipos de Población */}
                         {project?.tiposPoblacionesAtendidas && (
-                            <div className="bg-white dark:bg-default-100 rounded-lg p-4 shadow-sm md:col-span-2">
+                            <div className="bg-white dark:bg-default-100 rounded-lg p-4 shadow-sm">
                                 <p className="text-xs text-default-500 font-semibold mb-2">
                                     POBLACIONES BENEFICIADAS
                                 </p>
@@ -310,35 +364,43 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
                             </div>
                         )}
 
-                        {/* Beneficiarios */}
-                        {hasBeneficiarios && (
-                                <div className="bg-linear-to-r from-success-50 to-primary-50 dark:from-success-900/20 dark:to-primary-900/20 rounded-lg p-4 shadow-sm md:col-span-2">
-                                    <div className="flex items-center gap-2 mb-3">
-                                        <IoMdPeople className="text-2xl text-success" />
-                                        <p className="text-xs text-default-500 font-semibold">
-                                            NÚMERO DE BENEFICIARIOS
-                                        </p>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        {beneficiariosDirectos !== null && (
-                                            <div className="text-center">
-                                                <p className="text-3xl font-bold text-success">
-                                                    {beneficiariosDirectos.toLocaleString("es-CO")}
-                                                </p>
-                                                <p className="text-xs text-default-500 mt-1">Directos</p>
-                                            </div>
-                                        )}
-                                        {beneficiariosIndirectos !== null && (
-                                            <div className="text-center">
-                                                <p className="text-3xl font-bold text-primary">
-                                                    {beneficiariosIndirectos.toLocaleString("es-CO")}
-                                                </p>
-                                                <p className="text-xs text-default-500 mt-1">Indirectos</p>
-                                            </div>
-                                        )}
-                                    </div>
+                        {/* Detalle de beneficiarios por municipio */}
+                        {beneficiariosPorMunicipio.length > 0 && (
+                            <div className="bg-white dark:bg-default-100 rounded-lg p-4 shadow-sm md:col-span-2">
+                                <p className="text-xs text-default-500 font-semibold mb-2">
+                                    BENEFICIARIOS POR MUNICIPIO
+                                </p>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-sm">
+                                        <thead>
+                                            <tr className="text-left text-default-500 border-b border-default-200">
+                                                <th className="py-1 pr-2 font-medium">Municipio</th>
+                                                <th className="py-1 px-2 font-medium text-right">Directos</th>
+                                                <th className="py-1 pl-2 font-medium text-right">Indirectos</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {beneficiariosPorMunicipio.map((item, idx) => (
+                                                <tr
+                                                    key={`${item.municipio ?? "municipio"}-${idx}`}
+                                                    className="border-b border-default-100 last:border-0"
+                                                >
+                                                    <td className="py-1 pr-2 wrap-break-word">
+                                                        {item.municipio || "N/A"}
+                                                    </td>
+                                                    <td className="py-1 px-2 text-right font-semibold text-success">
+                                                        {(Number(item.directos) === 0 ? "No se registra" : Number(item.directos).toLocaleString("es-CO"))}
+                                                    </td>
+                                                    <td className="py-1 pl-2 text-right font-semibold text-primary">
+                                                        {(Number(item.indirectos) === 0 ? "No se registra" : Number(item.indirectos).toLocaleString("es-CO"))}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
-                            )}
+                            </div>
+                        )}
                     </div>
                 </div>
             </CardBody>
