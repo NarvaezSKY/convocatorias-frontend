@@ -18,7 +18,7 @@ export const ActivateUser = () => {
     return (
         <DefaultLayout>
             <div className="flex flex-col items-center justify-center h-full max-h-xl">
-                <h1 className="text-2xl font-bold text-[#01314d] mb-4">Activar usuario</h1>
+                <h1 className="text-2xl font-bold text-[#01314d] dark:text-white mb-4">Activar usuario</h1>
                 {registerError ? (
                     <p className="text-red-500">{registerError}</p>
                 ) : (

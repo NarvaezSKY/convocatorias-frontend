@@ -105,7 +105,7 @@ export default function Filtros({ filtros, onChange, onReset, showDownload }: Fi
   return (
     <div>
       <Card className="p-4">
-        <h2 className="text-lg font-semibold text-[#01314d] mb-4">Filtros de búsqueda</h2>
+        <h2 className="text-lg font-semibold text-[#01314d] dark:text-white mb-4">Filtros de búsqueda</h2>
         <form className="mb-4 grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div className="flex flex-col gap-2 w-full max-w-xs">
             <Select
