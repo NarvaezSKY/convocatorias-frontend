@@ -32,6 +32,7 @@ export const usePlanFinancieroStore = create<State & Actions>((set) => ({
     } catch (error) {
       console.error("Error creating plan financiero:", error);
       set({ error: "Error creating plan financiero" });
+      throw error;
     } finally {
       set({ loading: false });
     }
@@ -61,6 +62,7 @@ export const usePlanFinancieroStore = create<State & Actions>((set) => ({
     } catch (error) {
       console.error("Error updating plan financiero:", error);
       set({ error: "Error updating plan financiero" });
+      throw error;
     } finally {
       set({ loading: false });
     }
