@@ -1,4 +1,4 @@
-import { IGetAllConvocatoriasRes } from "@/core/convocatorias/domain/get-all-convocatorias";
+﻿import { IGetAllConvocatoriasRes } from "@/core/convocatorias/domain/get-all-convocatorias";
 import { useConvocatorias } from "../hooks/UseConvocatorias";
 import { Button } from "@heroui/button";
 import { Card, CardBody, Divider } from "@heroui/react";
@@ -19,8 +19,8 @@ export const ConfirmDelete = ({ convocatoria, onClose }: ConfirmDeleteProps) => 
                     <MdWarning className="w-7 h-7 text-danger-500" />
                 </div>
                 <div>
-                    <h2 className="text-xl font-bold text-foreground">Confirmar eliminación</h2>
-                    <p className="text-sm text-default-500">Esta acción no se puede deshacer</p>
+                    <h2 className="text-xl font-bold text-[#01314d]">Confirmar eliminación</h2>
+                    <p className="text-sm text-[#01314d]/70">Esta acción no se puede deshacer</p>
                 </div>
             </div>
 
@@ -57,3 +57,4 @@ export const ConfirmDelete = ({ convocatoria, onClose }: ConfirmDeleteProps) => 
 
     )
 }
+

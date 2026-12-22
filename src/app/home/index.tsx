@@ -12,7 +12,7 @@ import Filtros from "./components/Filters";
 import { useConvocatorias } from "./hooks/UseConvocatorias";
 import { MdFileUpload } from "react-icons/md";
 import { toast } from "sonner";
-import { Divider, Tooltip } from "@heroui/react";
+import { Divider, Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
 
 export const Home = () => {
   const [filtros, setFiltros] = useState<ISearchConvocatoriasReq>({});
@@ -40,19 +40,35 @@ export const Home = () => {
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-extrabold text-success sm:text-4xl">Proyectos</h1>
-            <Tooltip content="Buscar proyectos">
-              <Button
-                isIconOnly
-                className="mb-2 mt-1"
-                color="primary"
-                radius="full"
-                size="md"
-                variant="flat"
-                onClick={() => setMostrarFiltros((prev) => !prev)}
-              >
-                {mostrarFiltros ? <IoMdCloseCircle /> : <FaSearch />}
-              </Button>
-            </Tooltip>
+            <Popover
+              isOpen={!mostrarFiltros}
+              placement="right"
+              showArrow
+              color="secondary"
+            >
+              <PopoverTrigger>
+                <Button
+                  isIconOnly
+                  className="mb-2 mt-1"
+                  color="secondary"
+                  radius="full"
+                  size="md"
+                  variant="flat"
+                  onClick={() => setMostrarFiltros((prev) => !prev)}
+                >
+                  {mostrarFiltros ? <IoMdCloseCircle /> : <FaSearch />}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent>
+                <button
+                  type="button"
+                  className="px-1 py-1 text-sm font-semibold text-white cursor-pointer"
+                  onClick={() => setMostrarFiltros(true)}
+                >
+                  Haz click aquí para buscar proyectos
+                </button>
+              </PopoverContent>
+            </Popover>
           </div>
           {(role === "superadmin" ||
             role === "dinamizador" ||

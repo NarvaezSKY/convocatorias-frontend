@@ -16,7 +16,7 @@ export const SearchUsers = ({
   return (
     <div>
       <Card className="p-4">
-        <h1 className="mb-4 text-2xl font-bold text-success sm:text-3xl">Buscar usuarios</h1>
+        <h1 className="mb-4 text-2xl font-extrabold text-success sm:text-3xl">Buscar usuarios</h1>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <Input
             className="w-full"

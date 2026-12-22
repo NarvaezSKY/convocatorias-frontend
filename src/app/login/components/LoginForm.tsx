@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   Form,
@@ -45,8 +45,8 @@ export function LoginForm() {
       <Card className="border-0  mt-4">
         <CardHeader className="flex justify-center mt-6">
           <div className="text-center">
-            <h1 className="text-3xl font-bold text-gray mb-2">Bienvenido</h1>
-            <p className="text-gray-600">Iniciar sesión</p>
+            <h1 className="text-3xl font-bold text-[#01314d] mb-2">Bienvenido</h1>
+            <p className="text-[#01314d]">Iniciar sesión</p>
           </div>
         </CardHeader>
         <CardBody className="p-8">
@@ -185,3 +185,5 @@ export function LoginForm() {
     // </div>
   );
 }
+
+
