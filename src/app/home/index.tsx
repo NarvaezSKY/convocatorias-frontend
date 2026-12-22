@@ -21,6 +21,38 @@ export const Home = () => {
   const { role, user } = useAuthStore();
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
   const { handleSearch } = useConvocatorias();
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+  const [showHint, setShowHint] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsSmallScreen(media.matches);
+
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  // La pista es flotante (portal z alto): se oculta al bajar para no
+  // superponerse al navbar fijo y reaparece al volver arriba.
+  useEffect(() => {
+    const onScroll = () => setShowHint(window.scrollY < 40);
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // ...y cuando hay cualquier modal abierto (el portal del popover comparte
+  // z-index con el de los modales y queda por encima de ellos).
+  useEffect(() => {
+    const check = () => setModalOpen(!!document.querySelector(".backdrop-opacity-disabled"));
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -41,7 +73,7 @@ export const Home = () => {
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-extrabold text-success sm:text-4xl">Proyectos</h1>
             <Popover
-              isOpen={!mostrarFiltros}
+              isOpen={!mostrarFiltros && !isSmallScreen && showHint && !modalOpen}
               placement="right"
               showArrow
               color="secondary"
@@ -98,6 +130,12 @@ export const Home = () => {
             </div>
           )}
         </div>
+
+        {isSmallScreen && !mostrarFiltros && (
+          <p className="text-xs font-semibold text-secondary">
+            Haz click en la lupa para buscar proyectos
+          </p>
+        )}
 
         {mostrarFiltros && (
           <>
