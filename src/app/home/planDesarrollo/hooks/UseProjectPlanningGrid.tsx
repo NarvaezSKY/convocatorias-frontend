@@ -1,6 +1,11 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { IGetAllConvocatoriasRes } from "@/core/convocatorias/domain/get-all-convocatorias";
+export interface IPlanningProjectTarget {
+  _id: string;
+  valor_aprobado?: number;
+  valor_comprometido?: number;
+  valor_pagado?: number;
+}
 import {
     DEFAULT_PHYSICAL_COLUMNS,
     IFinancialMatrixData,
@@ -15,8 +20,14 @@ import {
     isValidNumberInput,
     toNumber,
 } from "../utils/percentage";
-import { UsePlanFinanciero } from "./UsePlanFinanciero";
+import { IPlanFinancieroPayload, IPlanFinancieroService, UsePlanFinanciero } from "./UsePlanFinanciero";
 import { useConvocatoriasStore } from "@/app/shared/convocatorias.store";
+
+export interface IPlanningGridOptions {
+  planFinancieroService?: IPlanFinancieroService;
+  relationField?: "convocatoria" | "alianza";
+  relatedLoading?: boolean;
+}
 
 type GridData = IPlanGridData;
 
@@ -46,9 +57,14 @@ const renameMatrixRow = <T,>(
     return copy;
 };
 
-export const useProjectPlanningGrid = (convocatoria: IGetAllConvocatoriasRes) => {
+export const useProjectPlanningGrid = (
+    convocatoria: IPlanningProjectTarget,
+    options?: IPlanningGridOptions
+) => {
     const [editingRowNames, setEditingRowNames] = useState<{ [key: string]: string }>({});
     const [editingColumnNames, setEditingColumnNames] = useState<{ [key: string]: string }>({});
+
+    const relationField = options?.relationField ?? "convocatoria";
 
     const {
         handleCreatePlanFinanciero,
@@ -57,13 +73,14 @@ export const useProjectPlanningGrid = (convocatoria: IGetAllConvocatoriasRes) =>
         handleGetPlanFinanciero,
         formatPlanFinancieroForInitialValues,
         loading: planFinancieroLoading
-    } = UsePlanFinanciero();
+    } = UsePlanFinanciero(options?.planFinancieroService);
 
-    const { loading } = useConvocatoriasStore()
+    const { loading: convocatoriasLoading } = useConvocatoriasStore();
+    const relatedLoading = options?.relatedLoading ?? convocatoriasLoading;
 
     const loadingPlanFinanciero = useMemo(() => {
-        return planFinancieroLoading || loading;
-    }, [planFinancieroLoading, loading]);
+        return planFinancieroLoading || relatedLoading;
+    }, [planFinancieroLoading, relatedLoading]);
 
     const [rows, setRows] = useState<string[]>([]);
     const [columns, setColumns] = useState<string[]>([]);
@@ -518,10 +535,14 @@ export const useProjectPlanningGrid = (convocatoria: IGetAllConvocatoriasRes) =>
                 matrizFisicaColumns,
             },
         };
+        const payload: IPlanFinancieroPayload =
+            relationField === "alianza"
+                ? { ...jsonData, alianza: convocatoria._id }
+                : { ...jsonData, convocatoria: convocatoria._id };
         if (planFinanciero && planFinanciero._id) {
-            handleUpdatePlanFinanciero(planFinanciero._id, { ...jsonData, convocatoria: convocatoria._id });
+            handleUpdatePlanFinanciero(planFinanciero._id, payload);
         } else {
-            handleCreatePlanFinanciero({ ...jsonData, convocatoria: convocatoria._id });
+            handleCreatePlanFinanciero(payload);
         }
     };
 

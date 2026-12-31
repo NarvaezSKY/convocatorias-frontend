@@ -4,8 +4,12 @@ import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
 import { Card, CardBody, CardHeader, Spinner, Tooltip } from "@heroui/react";
 
-import { IGetAllConvocatoriasRes } from "@/core/convocatorias/domain/get-all-convocatorias";
-import { useProjectPlanningGrid } from "../hooks/UseProjectPlanningGrid";
+import {
+    IPlanningGridOptions,
+    IPlanningProjectTarget,
+    useProjectPlanningGrid,
+} from "../hooks/UseProjectPlanningGrid";
+import { IPlanFinancieroService } from "../hooks/UsePlanFinanciero";
 import { MdCancel } from "react-icons/md";
 import { FaRegSave } from "react-icons/fa";
 import React from "react";
@@ -19,8 +23,11 @@ import {
 } from "../utils/percentage";
 
 interface Props {
-  convocatoria: IGetAllConvocatoriasRes;
+  convocatoria: IPlanningProjectTarget;
   onClose: () => void;
+  relationField?: IPlanningGridOptions["relationField"];
+  planFinancieroService?: IPlanFinancieroService;
+  relatedLoading?: boolean;
 }
 
 const percentageStatusClass = (value: number): string => {
@@ -31,6 +38,9 @@ const percentageStatusClass = (value: number): string => {
 export default function ProjectPlanningGridV2({
   convocatoria,
   onClose,
+  relationField,
+  planFinancieroService,
+  relatedLoading,
 }: Props) {
   const {
     rows,
@@ -65,7 +75,11 @@ export default function ProjectPlanningGridV2({
     renamePhysicalColumn,
     saveAsJSON,
     loadingPlanFinanciero,
-  } = useProjectPlanningGrid(convocatoria);
+  } = useProjectPlanningGrid(convocatoria, {
+    relationField,
+    planFinancieroService,
+    relatedLoading,
+  });
   const cumplimientos = rows;
   const cortes = columns;
   const porcentajesEjecutado = rows.map((row) =>
@@ -114,7 +128,7 @@ export default function ProjectPlanningGridV2({
                 </div>
               </div>
               <div className="flex gap-2">
-                <Tooltip classNames={{ content: "text-white" }} color="success" content="Guardar plan financiero" placement="bottom">
+                <Tooltip content="Guardar plan financiero" placement="bottom">
                   <Button
                     className="flex items-center gap-2"
                     color="success"
@@ -127,7 +141,7 @@ export default function ProjectPlanningGridV2({
                     Guardar
                   </Button>
                 </Tooltip>
-                <Tooltip classNames={{ content: "text-white" }} color="warning" content="Cerrar sin guardar" placement="bottom">
+                <Tooltip content="Cerrar sin guardar" placement="bottom">
                   <Button
                     className="flex items-center gap-2"
                     color="warning"
@@ -156,10 +170,11 @@ export default function ProjectPlanningGridV2({
                             <div className="flex-1 p-3 font-semibold">
                               Valor proyecto
                             </div>
-                            <Tooltip classNames={{ content: "text-white" }} color="success" content="Agregar cumplimiento objetivo" placement="top">
+                            <Tooltip content="Agregar cumplimiento objetivo" placement="top"
+                              className="flex items-center justify-center">
                               <Button
                                 className="h-10 w-8 p-0 rounded-none border-l"
-                                color="success"
+                                color="primary"
                                 size="sm"
                                 variant="ghost"
                                 onClick={addRow}
@@ -200,7 +215,7 @@ export default function ProjectPlanningGridV2({
                                 }
                               />
                               {cortes.length > 1 && (
-                                <Tooltip classNames={{ content: "text-white" }} color="success" content={`Eliminar ${corte}`} placement="top">
+                                <Tooltip content={`Eliminar ${corte}`} placement="top">
                                   <Button
                                     className="h-10 w-8 p-0 rounded-none border-l text-danger hover:text-white"
                                     color="danger"
@@ -216,7 +231,7 @@ export default function ProjectPlanningGridV2({
                           </th>
                         ))}
                         <th className="border border-gray-300 p-0 bg-gray-100">
-                          <Tooltip classNames={{ content: "text-white" }} color="success" content="Agregar corte" placement="top">
+                          <Tooltip content="Agregar corte" className="bg-[#01314d] text-white" placement="top" >
                             <Button
                               className="h-10 w-full rounded-none"
                               color="success"
@@ -297,7 +312,7 @@ export default function ProjectPlanningGridV2({
                                   }
                                 />
                                 {rows.length > 1 && (
-                                  <Tooltip classNames={{ content: "text-white" }} color="success" content={`Eliminar ${row}`} placement="top">
+                                  <Tooltip content={`Eliminar ${row}`} placement="top">
                                     <Button
                                       className="h-10 w-8 p-0 rounded-none border-l text-danger hover:text-white"
                                       color="danger"

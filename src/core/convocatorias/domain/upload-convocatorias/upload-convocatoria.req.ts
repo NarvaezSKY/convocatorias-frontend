@@ -21,6 +21,8 @@ export interface IUploadConvocatoriaReq{
     url?: string;
     valor_solicitado: number | string;
     valor_aprobado: number | string;
+    valor_comprometido?: number | string;
+    valor_pagado?: number | string;
     diferencia_presupuesto?: number | string;
 
     departamentosDeImpacto?: string[];

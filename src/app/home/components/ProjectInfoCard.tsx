@@ -50,6 +50,8 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
     const hasBudgetValues =
         project?.valor_solicitado !== undefined ||
         project?.valor_aprobado !== undefined ||
+        project?.valor_comprometido !== undefined ||
+        project?.valor_pagado !== undefined ||
         project?.diferencia_presupuesto !== undefined;
 
     const departamentosList = toLocationList(project?.departamentosDeImpacto);
@@ -183,11 +185,11 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
                         <p className="text-xs text-default-500 font-semibold mb-2">
                             PRESUPUESTO
                         </p>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-sm">
                             <div>
                                 <p className="text-default-500">Solicitado</p>
                                 <p className="font-semibold wrap-break-word">
-                                    {project?.valor_solicitado !== undefined
+                                    {project?.valor_solicitado != null
                                         ? formatCurrency(project.valor_solicitado)
                                         : "N/A"}
                                 </p>
@@ -195,15 +197,31 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
                             <div>
                                 <p className="text-default-500">Aprobado</p>
                                 <p className="font-semibold wrap-break-word">
-                                    {project?.valor_aprobado !== undefined
+                                    {project?.valor_aprobado != null
                                         ? formatCurrency(project.valor_aprobado)
+                                        : "N/A"}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-default-500">Comprometido</p>
+                                <p className="font-semibold wrap-break-word">
+                                    {project?.valor_comprometido != null
+                                        ? formatCurrency(project.valor_comprometido)
+                                        : "N/A"}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-default-500">Pagado</p>
+                                <p className="font-semibold wrap-break-word">
+                                    {project?.valor_pagado != null
+                                        ? formatCurrency(project.valor_pagado)
                                         : "N/A"}
                                 </p>
                             </div>
                             <div>
                                 <p className="text-default-500">Diferencia</p>
                                 <p className="font-semibold wrap-break-word">
-                                    {project?.diferencia_presupuesto !== undefined
+                                    {project?.diferencia_presupuesto != null
                                         ? formatCurrency(project.diferencia_presupuesto)
                                         : "N/A"}
                                 </p>
@@ -276,6 +294,11 @@ export function ProjectInfoCard({ project }: ProjectInfoCardProps) {
                     {/* Mapa + Beneficiarios */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="bg-white dark:bg-default-100 rounded-lg p-4 shadow-sm md:col-span-2">
+                            {project?.consecutivo && (
+                                <p className="text-sm font-semibold text-default-700 mb-2">
+                                    {project.consecutivo}
+                                </p>
+                            )}
                             <div className="flex items-center justify-between gap-2 mb-2">
                                 <p className="text-xs text-default-500 font-semibold">
                                     UBICACIÓN GEOGRÁFICA

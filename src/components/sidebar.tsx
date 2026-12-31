@@ -6,6 +6,7 @@ import {
   DrawerContent,
   Button,
 } from "@heroui/react";
+import { IoPeopleOutline } from "react-icons/io5";
 import { HiOutlineDocumentReport } from "react-icons/hi";
 import { IoCashOutline } from "react-icons/io5";
 import { FaUserAlt, FaGavel } from "react-icons/fa";
@@ -61,6 +62,15 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <FaGavel className="w-5 h-5" />
               Atención Especial - Judicial
             </Link>
+             <Link
+              className={`font-semibold text-success hover:text-default-800 underline flex justify-start gap-1 transition-all py-2 px-2
+    ${currentPath === "/alianzas-estrategicas" ? "bg-success text-white rounded-md hover:text-white" : ""}`}
+              href="/alianzas-estrategicas"
+            >
+              <IoPeopleOutline className="w-5 h-5" />
+              Alianzas Estratégicas
+            </Link>
+
             <Divider />
             <h1 className="text-xl font-extrabold text-accent dark:text-white">Reportes</h1>
             <Link
@@ -123,6 +133,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               >
                 <FaGavel className="w-5 h-5" />
                 Atención Especial - Judicial
+              </Link>
+              <Link
+                className="font-semibold text-success hover:text-default-800 underline flex justify-start gap-1 transition-all py-3 px-2"
+                href="/alianzas-estrategicas"
+                onClick={onClose}
+              >
+                <IoPeopleOutline className="w-5 h-5" />
+                Alianzas Estratégicas
               </Link>
               <Divider />
               <h1 className="text-xl font-extrabold text-accent dark:text-white">Reportes</h1>

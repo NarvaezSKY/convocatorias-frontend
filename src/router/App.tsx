@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+﻿import { Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./ProtectedRoute";
 import Login from "../app/login";
 import { Home } from "@/app/home";
@@ -15,6 +15,7 @@ import { UserList } from "@/app/users/UserList";
 import { useNavigate } from "react-router-dom";
 import { Profile } from "@/app/profiles";
 import { AtencionEspecialJudicial } from "@/app/atencion-especial-judicial";
+import { AlianzasEstrategicas } from "@/app/alianzas-estratégicas";
 import { PublicRoute } from "./PublicRoute";
 import { Spinner } from "@heroui/react";
 
@@ -170,9 +171,21 @@ function App() {
         }
         path="/atencion-especial-judicial"
       />
+
+      <Route
+        element={
+          <ProtectedRoute>
+            <Page title="Alianzas Estratégicas | Innovación y Competitividad">
+              <AlianzasEstrategicas />
+            </Page>
+          </ProtectedRoute>
+        }
+        path="/alianzas-estrategicas"
+      />
     </Routes>
 
   );
 }
 
 export default App;
+

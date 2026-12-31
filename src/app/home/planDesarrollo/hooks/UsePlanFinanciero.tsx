@@ -1,5 +1,8 @@
 import { usePlanFinancieroStore } from "@/app/shared/planFinanciero.store";
 import { IGetPlanFinancieroByIdRes } from "@/core/planFinanciero/domain/get-by-id";
+import { IUploadPlanFinancieroReq } from "@/core/planFinanciero/domain/upload";
+import { IGetAlianzaPlanFinancieroByIdRes } from "@/core/AlianzasEstrategicas/domain/get-alianza-plan-financiero";
+import { IUploadAlianzaPlanFinancieroReq } from "@/core/AlianzasEstrategicas/domain/upload-alianza-plan-financiero";
 import {
     DEFAULT_PHYSICAL_COLUMNS,
     IFinancialMatrixData,
@@ -10,20 +13,34 @@ import {
     renameCorte,
     renameCumplimiento,
 } from "@/core/planFinanciero/domain/plan-financiero-data";
-import { IUploadPlanFinancieroReq } from "@/core/planFinanciero/domain/upload";
 import { toast } from "sonner";
 import { toNumber } from "../utils/percentage";
 
-export const UsePlanFinanciero = () => {
+export type IPlanFinancieroResponse = Omit<IGetPlanFinancieroByIdRes, "convocatoria">;
+
+export type IPlanFinancieroPayload =
+  | IUploadPlanFinancieroReq
+  | IUploadAlianzaPlanFinancieroReq;
+
+export interface IPlanFinancieroService {
+  createPlanFinanciero(data: IPlanFinancieroPayload): Promise<void>;
+  getSinglePlanFinanciero(id: string): Promise<IGetPlanFinancieroByIdRes | IGetAlianzaPlanFinancieroByIdRes>;
+  updatePlanFinanciero(id: string, data: IPlanFinancieroPayload): Promise<void>;
+  planFinanciero: IPlanFinancieroResponse | null;
+  loading: boolean;
+}
+
+export const UsePlanFinanciero = (service?: IPlanFinancieroService) => {
+  const defaultService = usePlanFinancieroStore();
   const {
     createPlanFinanciero,
     getSinglePlanFinanciero,
     updatePlanFinanciero,
     planFinanciero,
     loading,
-  } = usePlanFinancieroStore();
+  } = service ?? defaultService;
 
-  const handleCreatePlanFinanciero = async (data: IUploadPlanFinancieroReq) => {
+  const handleCreatePlanFinanciero = async (data: IPlanFinancieroPayload) => {
     try {
       await createPlanFinanciero(data);
       toast.success("Plan financiero creado correctamente");
@@ -35,7 +52,7 @@ export const UsePlanFinanciero = () => {
 
   const handleUpdatePlanFinanciero = async (
     id: string,
-    data: IUploadPlanFinancieroReq
+    data: IPlanFinancieroPayload
   ) => {
     try {
       await updatePlanFinanciero(id, data);
@@ -66,7 +83,7 @@ export const UsePlanFinanciero = () => {
    * Adapta cualquier versión guardada al formato actual y renombra los
    * nombres antiguos ("Objetivo N" / "Mes N") a los nuevos.
    */
-  const formatPlanFinancieroForInitialValues = (data: IGetPlanFinancieroByIdRes) => {
+  const formatPlanFinancieroForInitialValues = (data: IPlanFinancieroResponse) => {
     const oldRows = data.structure?.rows ?? [];
     const oldColumns = data.structure?.columns ?? [];
     const rows = oldRows.map(renameCumplimiento);

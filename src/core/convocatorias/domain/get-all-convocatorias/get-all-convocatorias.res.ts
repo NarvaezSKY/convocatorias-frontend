@@ -17,6 +17,8 @@ export interface IGetAllConvocatoriasRes {
     url: string;
     valor_solicitado: number;
     valor_aprobado: number;
+    valor_comprometido?: number;
+    valor_pagado?: number;
     diferencia_presupuesto: number;
     users?: string[]
     departamentosDeImpacto?: string[]

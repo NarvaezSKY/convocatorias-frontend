@@ -497,6 +497,36 @@ export function UploadConvocatoriaForm({
         )}
       />
 
+      <Controller
+        name="valor_comprometido"
+        control={control}
+        render={({ field }) => (
+          <Input
+            label="Valor comprometido"
+            placeholder="Ej: 10.000.000"
+            variant="bordered"
+            inputMode="numeric"
+            value={formatMoneyInput(field.value)}
+            onChange={(event) => field.onChange(toMoneyRaw(event.target.value))}
+          />
+        )}
+      />
+
+      <Controller
+        name="valor_pagado"
+        control={control}
+        render={({ field }) => (
+          <Input
+            label="Valor pagado"
+            placeholder="Ej: 10.000.000"
+            variant="bordered"
+            inputMode="numeric"
+            value={formatMoneyInput(field.value)}
+            onChange={(event) => field.onChange(toMoneyRaw(event.target.value))}
+          />
+        )}
+      />
+
       <Input
         label="Diferencia presupuesto"
         placeholder="Se calcula automáticamente"

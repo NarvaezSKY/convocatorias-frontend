@@ -44,6 +44,8 @@ const columns = [
   { key: "nombre", label: "Nombre de la convocatoria" },
   { key: "valor_solicitado", label: "Valor Solicitado" },
   { key: "valor_aprobado", label: "Valor Aprobado" },
+  { key: "valor_comprometido", label: "Valor Comprometido" },
+  { key: "valor_pagado", label: "Valor Pagado" },
   { key: "diferencia_presupuesto", label: "Diferencia Presupuesto" },
   { key: "fecha_aprobacion", label: "Fecha Aprobación" },
   { key: "fecha_inicio", label: "Fecha Inicio" },
@@ -406,7 +408,9 @@ export default function ConvocatoriasTable({ mode = "home", isOwnProfile = false
                       )
                       : columnKey === "diferencia_presupuesto" ||
                         columnKey === "valor_solicitado" ||
-                        columnKey === "valor_aprobado"
+                        columnKey === "valor_aprobado" ||
+                        columnKey === "valor_comprometido" ||
+                        columnKey === "valor_pagado"
                         ? (
                           formatCurrency(
                             getKeyValue(item as { [key: string]: any }, columnKey)
