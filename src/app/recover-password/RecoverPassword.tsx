@@ -53,8 +53,8 @@ export const RecoverPassword = () => {
                     <Card className="border-0">
                         <CardHeader className="flex items-center justify-center  mt-6">
                             <div className="text-center mb-8">
-                                <h1 className="text-3xl font-bold text-[#01314d] mb-2">Recuperar contraseña</h1>
-                                <p className="text-[#01314d]">Ingresa tu correo para recuperar tu contraseña</p>
+                                <h1 className="text-3xl font-bold text-[#01314d] dark:text-white mb-2">Recuperar contraseña</h1>
+                                <p className="text-[#01314d] dark:text-white">Ingresa tu correo para recuperar tu contraseña</p>
                             </div>
                         </CardHeader>
                         <CardBody className="p-8">

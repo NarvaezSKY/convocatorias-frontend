@@ -61,10 +61,10 @@ export function RegisterForm() {
       <Card className="shadow-xl border-0  backdrop-blur-sm mt-4">
         <CardHeader className="flex justify-center mt-6">
           <div className="text-center mb-0">
-            <h1 className="text-3xl font-bold text-[#01314d] mb-2">
+            <h1 className="text-3xl font-bold text-[#01314d] dark:text-white mb-2">
               Crear cuenta
             </h1>
-            <p className="text-[#01314d]">Regístrate para comenzar</p>
+            <p className="text-[#01314d] dark:text-white">Regístrate para comenzar</p>
           </div>
         </CardHeader>
         <CardBody className="p-8">

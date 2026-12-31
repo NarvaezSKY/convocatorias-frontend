@@ -153,7 +153,7 @@ export const Profile = () => {
                             <CardHeader className="pb-3">
                                 <div className="flex items-center gap-2 text-success">
                                     <FiUser className="text-green-600 h-6 w-6" />
-                                    <h2 className="text-lg font-bold text-[#01314d]">
+                                    <h2 className="text-lg font-bold text-[#01314d] dark:text-white">
                                         Información Personal
                                     </h2>
                                 </div>
